@@ -1,0 +1,26 @@
+{
+  "name": "playwright",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:positive": "playwright test tests/positive --project=chromium --reporter=line,html",
+    "test:negative": "playwright test tests/negative --project=chromium --reporter=line,html",
+    "test:seed": "playwright test tests/seed.spec.js --project=chromium",
+    "test:headed": "playwright test --project=chromium --headed --workers=1",
+    "test:positive:headed": "playwright test tests/positive --project=chromium --headed --workers=1 --reporter=line,html",
+    "test:negative:headed": "playwright test tests/negative --project=chromium --headed --workers=1 --reporter=line,html",
+    "test:ci": "playwright test tests/positive tests/negative --project=chromium --workers=1 --reporter=line,html"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
+  }
+}
