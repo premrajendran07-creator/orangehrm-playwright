@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main, master]
   workflow_dispatch:
+  schedule:
+    - cron: '30 2 * * *'
 
 permissions:
   contents: read
@@ -101,56 +103,6 @@ jobs:
 
             The latest HTML report is attached.
           attachments: playwright-report.zip
-
-      - name: Check SharePoint configuration
-        if: always()
-        id: sharepoint_config
-        shell: pwsh
-        env:
-          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
-          SHAREPOINT_DRIVE_ID: ${{ secrets.SHAREPOINT_DRIVE_ID }}
-        run: |
-          $enabled = @($env:AZURE_TENANT_ID, $env:AZURE_CLIENT_ID, $env:AZURE_CLIENT_SECRET, $env:SHAREPOINT_DRIVE_ID) -notcontains $null -and @($env:AZURE_TENANT_ID, $env:AZURE_CLIENT_ID, $env:AZURE_CLIENT_SECRET, $env:SHAREPOINT_DRIVE_ID) -notcontains ''
-          "enabled=$($enabled.ToString().ToLower())" >> $env:GITHUB_OUTPUT
-
-      - name: Upload report to SharePoint
-        if: always() && steps.sharepoint_config.outputs.enabled == 'true'
-        shell: pwsh
-        env:
-          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
-          SHAREPOINT_DRIVE_ID: ${{ secrets.SHAREPOINT_DRIVE_ID }}
-          SHAREPOINT_FOLDER: ${{ secrets.SHAREPOINT_FOLDER }}
-        run: |
-          if (-not (Test-Path 'playwright-report.zip')) { exit 0 }
-
-          $body = @{
-            client_id = $env:AZURE_CLIENT_ID
-            client_secret = $env:AZURE_CLIENT_SECRET
-            scope = 'https://graph.microsoft.com/.default'
-            grant_type = 'client_credentials'
-          }
-
-          $tokenResponse = Invoke-RestMethod `
-            -Method Post `
-            -Uri "https://login.microsoftonline.com/$($env:AZURE_TENANT_ID)/oauth2/v4.0/token" `
-            -Body $body
-
-          $headers = @{ Authorization = "Bearer $($tokenResponse.access_token)" }
-          $folder = if ($env:SHAREPOINT_FOLDER) { $env:SHAREPOINT_FOLDER.Trim('/') } else { 'PlaywrightReports' }
-          $latestName = 'playwright-report-latest.zip'
-          $bytes = [IO.File]::ReadAllBytes((Resolve-Path 'playwright-report.zip'))
-
-          $uri = "https://graph.microsoft.com/v1.0/drives/$($env:SHAREPOINT_DRIVE_ID)/root:/${folder}/${latestName}:/content"
-          Invoke-RestMethod `
-            -Method Put `
-            -Uri $uri `
-            -Headers $headers `
-            -ContentType 'application/zip' `
-            -Body $bytes
 
       - name: Mark run failed for Playwright test failures
         if: steps.playwright.outcome == 'failure'
