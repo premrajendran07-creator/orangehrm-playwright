@@ -11,7 +11,7 @@ test('POSITIVE - [P1] Reusable login setup and context isolation', async ({ page
 
     const isolatedContext = await browser.newContext();
     const isolatedPage = await isolatedContext.newPage();
-    await isolatedPage.goto('/web/index.php/auth/login');
+    await isolatedPage.goto('/web/index.php/auth/login', { waitUntil: 'domcontentloaded' });
     await expect(isolatedPage.getByPlaceholder('Username')).toBeVisible();
     await expect(isolatedPage.getByRole('heading', { name: 'Dashboard' })).toHaveCount(0);
     await isolatedContext.close();

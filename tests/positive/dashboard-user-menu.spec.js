@@ -14,7 +14,7 @@ test.describe('Core/PIM - Global Navigation and Dashboard', () => {
     await dashboard.openUserMenu();
 
     await page.getByRole('menuitem', { name: 'About' }).click();
-    await expect(page.getByText(/OrangeHRM OS 5\.9\.1/i)).toBeVisible();
+    await expect(page.getByRole('dialog').getByText(/OrangeHRM OS 5\.9\.1/i)).toBeVisible();
     await page.keyboard.press('Escape');
   });
 });
