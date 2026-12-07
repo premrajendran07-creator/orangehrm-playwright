@@ -9,7 +9,8 @@ class LoginPage {
   }
 
   async goto() {
-    await this.page.goto('/web/index.php/auth/login', { waitUntil: 'domcontentloaded' });
+    await this.page.goto('/web/index.php/auth/login', { waitUntil: 'commit' });
+    await this.assertLoginFormVisible();
   }
 
   async login(username, password) {

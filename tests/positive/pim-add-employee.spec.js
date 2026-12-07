@@ -23,7 +23,7 @@ test.describe('Core/PIM - PIM Employee Management', () => {
     await pim.save();
     await expect(page.getByText(/Successfully Saved|Personal Details/i).first()).toBeVisible();
 
-    await pim.open();
+    await pim.openEmployeeList();
     await pim.searchEmployee(`${firstName} ${lastName}`);
     await expect(page.getByText(firstName, { exact: false }).first()).toBeVisible();
   });

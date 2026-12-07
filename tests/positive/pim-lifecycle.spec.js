@@ -17,14 +17,11 @@ test.describe('Core/PIM - PIM Employee Management', () => {
     await pim.openAddEmployee();
 
     const firstName = uniqueName('Lifecycle');
+    const employeeId = String(Date.now()).slice(-8);
     await pim.fillRequiredEmployee(firstName, 'Employee');
-    await pim.setEmployeeId(String(Date.now()).slice(-8));
+    await pim.setEmployeeId(employeeId);
     await pim.save();
-    await expect(page.getByText(/Successfully Saved|Personal Details/i).first()).toBeVisible();
-
-    await pim.openEmployeeList();
-    await pim.searchEmployee(firstName);
-    await expect(page.getByText(firstName, { exact: false }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: new RegExp(firstName) })).toBeVisible();
   });
 });
 
